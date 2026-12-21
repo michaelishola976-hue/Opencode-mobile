@@ -20,6 +20,20 @@ jobs:
         run: |
           unzip -o opencode-mobile-android-project.zip -x ".github/workflows/*" -d .
 
+      - name: Fix Kotlin name shadowing
+        working-directory: opencode-mobile-android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/java/dev/ike/opencodemobile/MainActivity.kt")
+          s = p.read_text()
+          s = s.replace("private val text = Color.rgb(", "private val textColor = Color.rgb(")
+          s = s.replace("setTextColor(text)", "setTextColor(textColor)")
+          s = s.replace("val settings = Button(this).apply {", "val serverButton = Button(this).apply {")
+          s = s.replace("bar.addView(settings)", "bar.addView(serverButton)")
+          p.write_text(s)
+          PY
+
       - name: Align Java and Kotlin JVM targets
         working-directory: opencode-mobile-android
         run: |
