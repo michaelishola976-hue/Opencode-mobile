@@ -20,6 +20,22 @@ jobs:
         run: |
           unzip -o opencode-mobile-android-project.zip -x ".github/workflows/*" -d .
 
+      - name: Apply Android local-engine bootstrap
+        run: |
+          mkdir -p opencode-mobile-android/app/src/main/java/dev/ike/opencodemobile
+          cp android-src/EngineManager.kt opencode-mobile-android/app/src/main/java/dev/ike/opencodemobile/EngineManager.kt
+          cp android-src/AndroidManifest.xml opencode-mobile-android/app/src/main/AndroidManifest.xml
+          python3 android-src/MainActivity.patch.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("opencode-mobile-android/app/build.gradle.kts")
+          s = p.read_text()
+          if 'abiFilters += "arm64-v8a"' not in s:
+              s = s.replace('        versionName = "0.1.0"\n', '        versionName = "0.1.0"\n        ndk { abiFilters += "arm64-v8a" }\n')
+          p.write_text(s)
+          PY
+
+
       - name: Fix Kotlin name shadowing
         working-directory: opencode-mobile-android
         run: |
